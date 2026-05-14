@@ -45,7 +45,11 @@
 #  define curl_mutex_t           CRITICAL_SECTION
 #  define curl_thread_t          HANDLE
 #  define curl_thread_t_null     (HANDLE)0
-#  define Curl_mutex_init(m)     InitializeCriticalSectionEx(m, 0, 1)
+#  if !defined(_WIN32_WINNT) || (_WIN32_WINNT < _WIN32_WINNT_VISTA)
+#    define Curl_mutex_init(m)   InitializeCriticalSection(m)
+#  else
+#    define Curl_mutex_init(m)   InitializeCriticalSectionEx(m, 0, 1)
+#  endif
 #  define Curl_mutex_acquire(m)  EnterCriticalSection(m)
 #  define Curl_mutex_release(m)  LeaveCriticalSection(m)
 #  define Curl_mutex_destroy(m)  DeleteCriticalSection(m)
@@ -56,22 +60,11 @@
 #error neither HAVE_THREADS_POSIX nor _WIN32 defined
 #endif
 
-void Curl_cond_signal(curl_cond_t *c);
-void Curl_cond_wait(curl_cond_t *c, curl_mutex_t *m);
+void Curl_cond_signal0(curl_cond_t *c);
+void Curl_cond_wait0(curl_cond_t *c, curl_mutex_t *m);
 /* Returns CURLE_OPERATION_TIMEDOUT on timeout */
-CURLcode Curl_cond_timedwait(curl_cond_t *c, curl_mutex_t *m,
+CURLcode Curl_cond_timedwait0(curl_cond_t *c, curl_mutex_t *m,
                              uint32_t timeout_ms);
 #endif /* USE_MUTEX */
-
-#ifdef USE_THREADS
-
-curl_thread_t Curl_thread_create(
-  CURL_THREAD_RETURN_T(CURL_STDCALL *func)(void *), void *arg);
-
-void Curl_thread_destroy(curl_thread_t *hnd);
-
-int Curl_thread_join(curl_thread_t *hnd);
-
-#endif /* USE_THREADS */
 
 #endif /* HEADER_CURL_THREADS_H */

@@ -160,13 +160,13 @@
 #endif /* HAVE_CONFIG_H */
 
 #ifdef _WIN32
-#  if defined(_WIN32_WINNT) && (_WIN32_WINNT < 0x0600)
-#    error The minimum build target is Windows Vista (0x0600)
+#  if defined(_WIN32_WINNT) && (_WIN32_WINNT < 0x0501)
+#    error The minimum build target is Windows XP (0x0501)
 #  endif
 
 #  if !defined(CURL_WINDOWS_UWP) && (defined(_MSC_VER) || defined(__MINGW32__))
 #    ifndef HAVE_IF_NAMETOINDEX
-#    define HAVE_IF_NAMETOINDEX
+//#    define HAVE_IF_NAMETOINDEX
 #    endif
 #  endif
 #endif
@@ -683,11 +683,6 @@
 /* We want to use mutex when available. */
 #if defined(HAVE_THREADS_POSIX) || defined(_WIN32)
 #define USE_MUTEX
-#endif
-
-/* threaded resolver is the only feature requiring threads. */
-#ifdef USE_RESOLV_THREADED
-#define USE_THREADS
 #endif
 
 /* ---------------------------------------------------------------- */

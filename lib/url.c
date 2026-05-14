@@ -1499,9 +1499,11 @@ static void zonefrom_url(CURLU *uh, struct Curl_easy *data,
       conn->scope_id = (unsigned int)scope;
 #ifdef HAVE_IF_NAMETOINDEX
     else {
+#elif defined(_WIN32)
+    else if(Curl_if_nametoindex) {
       /* Zone identifier is not numeric */
       unsigned int scopeidx = 0;
-      scopeidx = if_nametoindex(zoneid);
+      scopeidx = Curl_if_nametoindex(zoneid);
       if(!scopeidx) {
 #ifdef CURLVERBOSE
         char buffer[STRERROR_LEN];
